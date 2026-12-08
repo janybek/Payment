@@ -58,7 +58,8 @@ function handle_(p) {
       case 'repeatList':   return repeatList_(auth_(p.token));
       case 'repeatSave':   return repeatSave_(editor_(p.token), p.rec || {});
       case 'repeatDelete': return repeatDelete_(editor_(p.token), p.rid);
-      case 'repeatResult': return repeatResult_(editor_(p.token), p.rids || [], p.result);
+      case 'repeatResult': return repeatResult_(grader_(p.token), p.rids || [], p.result);
+      case 'repeatNote':   return repeatNote_(grader_(p.token), p.rid, p.note);
       case 'repeatPhone':  return repeatPhone_(auth_(p.token), p.rid, p.phone);
       case 'delete':    return delete_(editor_(p.token), p.id);
       case 'deleteMany': return deleteMany_(editor_(p.token), p.group, p.semester);
@@ -801,6 +802,29 @@ function repeatDelete_(user, rid) {
     db.sh.deleteRow(r._row);
     log_(user, 'Повторный курс: удалено', rid, r['ФИО (по приказу)'], r['Предмет'] + ' · ' + r['Группа'] + ' · ' + r['Преподаватель'], '');
     return { ok: true };
+  });
+}
+
+/** Деканат или преподаватель (teacher): результат и баллы в повторном курсе. */
+function grader_(token) {
+  const u = auth_(token);
+  if (u.role !== 'editor' && u.role !== 'viewer') throw new Error('Нет доступа');
+  return u;
+}
+
+/** Примечание (баллы) записи повторного курса — деканат или преподаватель. */
+function repeatNote_(user, rid, note) {
+  note = String(note == null ? '' : note).trim();           // ячейка текстовая ('@'): «=…» не станет формулой
+  if (note.length > 200) throw new Error('Слишком длинное примечание');
+  return withLock_(() => {
+    const db = readRepeat_();
+    const r = db.rows.find(x => x.RID === rid);
+    if (!r) throw new Error('Запись не найдена');
+    const c = repCol_(db, 'Примечание');
+    if ((r['Примечание'] || '') === note) return { ok: true, count: 0 };
+    db.sh.getRange(r._row, c + 1).setNumberFormat('@').setValue(note);
+    log_(user, 'Повторный курс: примечание', rid, r['ФИО (по приказу)'], (r['Предмет'] || '') + ': ' + (r['Примечание'] || '—'), note || '— удалено');
+    return { ok: true, count: 1, note: note };
   });
 }
 

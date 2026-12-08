@@ -128,6 +128,7 @@ select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .res button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .res button.on.no{background:var(--bad);border-color:var(--bad);color:#fff}
 .nm a.tel{color:var(--blue-2,#2F3950);text-decoration:none;font-weight:600}
+.nm small.rnote{color:var(--ink)}
 .rbadge{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap;flex:none}
 .rbadge.ok{background:var(--ok-bg);color:var(--ok)} .rbadge.no{background:var(--bad-bg);color:var(--bad)}
 .edit{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 9px;cursor:pointer}
@@ -481,6 +482,18 @@ fieldset.leadf legend{font-size:13px;font-weight:700;padding:0 6px;color:var(--w
   </form>
 </div>
 
+<!-- Результат и баллы (преподаватель) -->
+<div class="modal" id="mGrade">
+  <form class="box" id="gdForm">
+    <h2 id="gdTitle"></h2>
+    <p id="gdSub" style="margin:-6px 0 12px;color:var(--muted)"></p>
+    <div class="fld"><label data-i="rpResL">Результат</label><select id="gdRes"><option value="">—</option><option value="Прошёл">✅ Прошёл</option><option value="Не прошёл">❌ Не прошёл</option></select></div>
+    <div class="fld"><label data-i="gdNoteL">Баллы / примечание</label><input id="gdNote" maxlength="200" autocomplete="off" placeholder="напр. 78 баллов"></div>
+    <div class="err" id="gdErr"></div>
+    <div class="acts"><button type="button" class="btn" data-close data-i="cancel">Отмена</button><button class="btn pri" id="gdBtn" data-i="iSave">Сохранить</button></div>
+  </form>
+</div>
+
 <!-- Телефон студента на пересдаче (староста / деканат) -->
 <div class="modal" id="mPhone">
   <form class="box" id="phForm">
@@ -551,7 +564,7 @@ const L = {
     sxPayHead:by=>[by === 'sem' ? 'Семестр' : 'Группа', ...(by === 'grp' ? ['Семестр'] : []), 'Всего', 'Оплатили', 'Не оплатили', '% оплаты'],
     iUntil:'Страховка до (дд.мм.гггг)', iPaid:'Оплата страховки', iNoneL:'Страховки нет', iSave:'Сохранить',
     leaderB:'староста', tabRep:'🔁 Повторный курс', rpRecs:'Записей', rpStud:'Студентов', rpSubj:'Предметов',
-    rpSearch:'Поиск: ФИО, предмет, группа', rpAdd:'+ Запись', rpAllT:'Все преподаватели', rpAllS:'Все предметы', rpAllSem:'Все семестры', rpAllG:'Все группы', rpAllO:'Все приказы', rpResAll:'Все результаты', rpResOk:'✅ Прошли', rpResNo:'❌ Не прошли', rpResNone:'⏳ Без результата', rpOk:'✓ Прошёл', rpNo:'✗ Не прошёл', rpOkB:'✅ Прошёл', rpNoB:'❌ Не прошёл', rpResL:'Результат', rpPhone:'Телефон студента', rpSegAll:'Все', rpSegOk:'Прошли', rpSegNo:'Не прошли', rpSegNone:'Без результата', chOrd:'Приказ', chSem:'Семестр', chGrp:'Группа', rpResSum:(o,n)=>` · ✅ ${o} · ❌ ${n}`,
+    rpSearch:'Поиск: ФИО, предмет, группа', rpAdd:'+ Запись', rpAllT:'Все преподаватели', rpAllS:'Все предметы', rpAllSem:'Все семестры', rpAllG:'Все группы', rpAllO:'Все приказы', rpResAll:'Все результаты', rpResOk:'✅ Прошли', rpResNo:'❌ Не прошли', rpResNone:'⏳ Без результата', rpOk:'✓ Прошёл', rpNo:'✗ Не прошёл', rpOkB:'✅ Прошёл', rpNoB:'❌ Не прошёл', rpResL:'Результат', rpPhone:'Телефон студента', gdTitle:'Результат и баллы', gdNoteL:'Баллы / примечание', rpSegAll:'Все', rpSegOk:'Прошли', rpSegNo:'Не прошли', rpSegNone:'Без результата', chOrd:'Приказ', chSem:'Семестр', chGrp:'Группа', rpResSum:(o,n)=>` · ✅ ${o} · ❌ ${n}`,
     rpFor:n=>`за ${n} сем.`, rpH:n=>`${n} ч.`, rpN:n=>`${n} студ.`, rpSubG:n=>`${n} подгруппа`, rpNb:'нет в базе', rpSemO:n=>`${n} семестр`,
     rpCount:(a,b)=>`Показано записей: ${a} из ${b}`, rpNew:'Новая запись', rpEdit:'Запись', rpDelSure:'Точно удалить?',
     rpXHead:['Предмет','За семестр','Форма контроля','Преподаватель','Часы','Подгруппа','ФИО (по приказу)','Группа','Семестр','№ студ. билета','Приказ','Результат','Телефон'], rpXFile:'Повторный_курс',
@@ -581,7 +594,7 @@ const L = {
     sxPayHead:by=>[by === 'sem' ? 'Semester' : 'Group', ...(by === 'grp' ? ['Semester'] : []), 'Total', 'Paid', 'Not paid', '% paid'],
     iUntil:'Insurance valid until (dd.mm.yyyy)', iPaid:'Insurance payment', iNoneL:'No insurance', iSave:'Save',
     leaderB:'group leader', tabRep:'🔁 Repeat courses', rpRecs:'Entries', rpStud:'Students', rpSubj:'Subjects',
-    rpSearch:'Search: name, subject, group', rpAdd:'+ Entry', rpAllT:'All teachers', rpAllS:'All subjects', rpAllSem:'All semesters', rpAllG:'All groups', rpAllO:'All orders', rpResAll:'All results', rpResOk:'✅ Passed', rpResNo:'❌ Failed', rpResNone:'⏳ No result', rpOk:'✓ Passed', rpNo:'✗ Failed', rpOkB:'✅ Passed', rpNoB:'❌ Failed', rpResL:'Result', rpPhone:'Student phone', rpSegAll:'All', rpSegOk:'Passed', rpSegNo:'Failed', rpSegNone:'No result', chOrd:'Order', chSem:'Semester', chGrp:'Group', rpResSum:(o,n)=>` · ✅ ${o} · ❌ ${n}`,
+    rpSearch:'Search: name, subject, group', rpAdd:'+ Entry', rpAllT:'All teachers', rpAllS:'All subjects', rpAllSem:'All semesters', rpAllG:'All groups', rpAllO:'All orders', rpResAll:'All results', rpResOk:'✅ Passed', rpResNo:'❌ Failed', rpResNone:'⏳ No result', rpOk:'✓ Passed', rpNo:'✗ Failed', rpOkB:'✅ Passed', rpNoB:'❌ Failed', rpResL:'Result', rpPhone:'Student phone', gdTitle:'Result and score', gdNoteL:'Score / note', rpSegAll:'All', rpSegOk:'Passed', rpSegNo:'Failed', rpSegNone:'No result', chOrd:'Order', chSem:'Semester', chGrp:'Group', rpResSum:(o,n)=>` · ✅ ${o} · ❌ ${n}`,
     rpFor:n=>`for sem ${n}`, rpH:n=>`${n} h`, rpN:n=>`${n} students`, rpSubG:n=>`subgroup ${n}`, rpNb:'not in base', rpSemO:n=>`Semester ${n}`,
     rpCount:(a,b)=>`Showing ${a} of ${b} entries`, rpNew:'New entry', rpEdit:'Entry', rpDelSure:'Delete for sure?',
     rpXHead:['Subject','For semester','Assessment','Teacher','Hours','Subgroup','Name (as in order)','Group','Semester','Enrollment №','Order','Result','Phone'], rpXFile:'Repeat_courses',
@@ -629,7 +642,8 @@ function insText(s) {
 const $ = s => document.querySelector(s);
 const isAdmin = () => !!token;                       // вошёл (видит имена)
 const isEditor = () => !!token && role === 'editor';  // деканат: может изменять всё
-const isLeader = () => !!token && role === 'leader';  // староста: только страховка своей группы
+const isLeader = () => !!token && role === 'leader';
+const isTeacher = () => !!token && role === 'viewer';   // преподаватель: в повторном курсе ставит результат и баллы  // староста: только страховка своей группы
 const canEdit = () => isEditor() || isLeader();
 
 // вход: «Запомнить меня» → localStorage (живёт после закрытия браузера), иначе sessionStorage (только эта вкладка)
@@ -1119,12 +1133,12 @@ function renderRep() {
       const ph = phone ? `<a class="tel" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a>` : '';
       const res = x['Результат'] || '', rc = res === 'Прошёл' ? 'ok' : res === 'Не прошёл' ? 'no' : '';
       const dot = rc === 'ok' ? 'var(--ok)' : rc === 'no' ? 'var(--bad)' : 'var(--brand-2)';
-      const resUi = isEditor()
+      const resUi = isEditor() || isTeacher()
         ? `<div class="res"><button class="ok${rc === 'ok' ? ' on' : ''}" data-ract="res" data-v="Прошёл" title="${t('rpOkB')}">✓</button><button class="no${rc === 'no' ? ' on' : ''}" data-ract="res" data-v="Не прошёл" title="${t('rpNoB')}">✗</button></div>`
         : rc ? `<span class="rbadge ${rc}">${t(rc === 'ok' ? 'rpOkB' : 'rpNoB')}</span>` : '';
       h += `<div class="row" data-rid="${esc(x.RID)}"><span class="dot" style="background:${dot}"></span>
-        <div class="nm"><b${s && s.leader ? ' class="lead"' : ''}>${esc(x['ФИО (по приказу)'])}${!x['ID студента'] ? `<span class="tag-nb">${t('rpNb')}</span>` : ''}</b><small>${esc(sub)}</small>${ph ? `<small>${ph}</small>` : ''}</div>
-        ${resUi}${isEditor() ? '<button class="edit" data-ract="edit" title="Редактировать">✎</button>' : isLeader() ? `<button class="edit" data-ract="phone" title="${t('rpPhone')}">${phone ? '📞' : '📞+'}</button>` : ''}</div>`;
+        <div class="nm"><b${s && s.leader ? ' class="lead"' : ''}>${esc(x['ФИО (по приказу)'])}${!x['ID студента'] ? `<span class="tag-nb">${t('rpNb')}</span>` : ''}</b><small>${esc(sub)}</small>${ph ? `<small>${ph}</small>` : ''}${x['Примечание'] && isAdmin() ? `<small class="rnote">📝 ${esc(x['Примечание'])}</small>` : ''}</div>
+        ${resUi}${isEditor() ? '<button class="edit" data-ract="edit" title="Редактировать">✎</button>' : isTeacher() ? `<button class="edit" data-ract="grade" title="${t('gdTitle')}">✎</button>` : isLeader() ? `<button class="edit" data-ract="phone" title="${t('rpPhone')}">${phone ? '📞' : '📞+'}</button>` : ''}</div>`;
     });
   });
   $('#rList').innerHTML = h;
@@ -1142,11 +1156,12 @@ $('#rChips').onclick = e => { const b = e.target.closest('button'); if (!b) retu
   rf[b.dataset.k] = ''; saveRf(); renderRep(); };    // снять один фильтр (остальные остаются — они только шире)
 $('#rReset').onclick = () => { rf.o = rf.r = rf.t = rf.s = rf.m = rf.g = ''; $('#rq').value = ''; saveRf(); renderRep(); };
 $('#rList').addEventListener('click', e => {
-  const b = e.target.closest('[data-ract]'); if (!b || !(isEditor() || isLeader())) return;
+  const b = e.target.closest('[data-ract]'); if (!b || !(isEditor() || isLeader() || isTeacher())) return;
   const x = rep.find(r => r.RID === b.closest('.row').dataset.rid); if (!x) return;
   if (b.dataset.ract === 'phone') return openPhone(x);
+  if (b.dataset.ract === 'res' && (isEditor() || isTeacher())) return setRepResult(x, b.dataset.v);
+  if (b.dataset.ract === 'grade' && isTeacher()) return openGrade(x);
   if (!isEditor()) return;
-  if (b.dataset.ract === 'res') return setRepResult(x, b.dataset.v);
   openRep(x);
 });
 /* Телефон студента на пересдаче (староста — своей группы) */
@@ -1170,6 +1185,26 @@ $('#phForm').addEventListener('submit', async e => {
     const sc = stuById[phRec['ID студента']]; if (sc && sc.raw) sc.raw['Телефон'] = j.phone;
     hide('#mPhone'); toast(t('saved')); renderRep();
   } catch (err) { $('#phErr').textContent = err.message; $('#phBtn').disabled = false; }
+});
+/* Преподаватель: результат + баллы (примечание) */
+let gdRec = null;
+function openGrade(x) {
+  gdRec = x;
+  $('#gdTitle').textContent = x['ФИО (по приказу)'];
+  $('#gdSub').textContent = [x['Группа'], x['Предмет'], x['Форма контроля']].filter(Boolean).join(' · ');
+  $('#gdRes').value = x['Результат'] || ''; $('#gdNote').value = x['Примечание'] || '';
+  $('#gdErr').textContent = ''; $('#gdBtn').disabled = false;
+  show('#mGrade'); setTimeout(() => $('#gdNote').focus(), 50);
+}
+$('#gdForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!gdRec) return;
+  const res = $('#gdRes').value, note = $('#gdNote').value.trim();
+  $('#gdBtn').disabled = true; $('#gdErr').textContent = '';
+  try {
+    if (res !== (gdRec['Результат'] || '')) { await api('repeatResult', { rids: [gdRec.RID], result: res }); gdRec['Результат'] = res; }
+    if (note !== (gdRec['Примечание'] || '')) { await api('repeatNote', { rid: gdRec.RID, note }); gdRec['Примечание'] = note; }
+    hide('#mGrade'); toast(t('saved')); renderRep();
+  } catch (err) { $('#gdErr').textContent = err.message; $('#gdBtn').disabled = false; renderRep(); }
 });
 async function setRepResult(x, v) {
   const old = x['Результат'] || '', val = old === v ? '' : v;      // повторное нажатие — снять отметку
